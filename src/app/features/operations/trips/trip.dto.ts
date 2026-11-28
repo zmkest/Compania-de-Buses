@@ -100,6 +100,38 @@ export interface TripSeatMap {
     seats: TripSeat[];
 }
 
+export type ManifestTicketStatus = 'PAID' | 'BOARDED';
+
+export const MANIFEST_STATUS_LABELS: Record<ManifestTicketStatus, string> = {
+    PAID: 'Por abordar',
+    BOARDED: 'Abordado',
+};
+
+export const MANIFEST_STATUS_BADGE_CLASSES: Record<ManifestTicketStatus, string> = {
+    PAID: 'bg-amber-100 text-amber-700',
+    BOARDED: 'bg-emerald-100 text-emerald-700',
+};
+
+export interface ManifestPassenger {
+    ticketId: number;
+    seatNumber: number;
+    status: ManifestTicketStatus;
+    passenger: { id: number; document: string; name: string; phone: string | null };
+}
+
+export interface TripManifest {
+    id: number;
+    status: ETripStatus;
+    scheduledDeparture: string;
+    actualDeparture: string | null;
+    route: { origin: TripTerminal; destination: TripTerminal };
+    bus: { id: number; plate: string } | null;
+    totalPassengers: number;
+    boarded: number;
+    pending: number;
+    passengers: ManifestPassenger[];
+}
+
 export const MAX_GENERATION_DAYS = 31;
 
 export const START_WINDOW_MINUTES = 60;

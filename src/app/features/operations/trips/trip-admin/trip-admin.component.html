@@ -225,6 +225,19 @@
                         <circle cx="12" cy="12" r="3" />
                       </svg>
                     </button>
+                    @if (trip.status !== cancelledStatus) {
+                      <button
+                        type="button"
+                        (click)="manifestId.set(trip.id)"
+                        class="rounded-lg p-2 text-brand-navy hover:bg-brand-mint transition"
+                        [attr.aria-label]="'Ver lista de embarque del viaje #' + trip.id"
+                        title="Lista de embarque"
+                      >
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                    }
                     @if (trip.status === inProgressStatus) {
                       <button
                         type="button"
@@ -368,6 +381,10 @@
     (confirmed)="confirmComplete($event)"
     (cancelled)="completingTrip.set(null)"
   />
+}
+
+@if (manifestId(); as id) {
+  <app-trip-manifest-dialog [tripId]="id" (closed)="manifestId.set(null)" />
 }
 
 @if (detailId(); as id) {

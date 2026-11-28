@@ -13,6 +13,7 @@ import { TripGenerateDialogComponent } from '../trip-generate-dialog/trip-genera
 import { TripDetailDialogComponent } from '../trip-detail-dialog/trip-detail-dialog.component';
 import { TripStartDialogComponent } from '../trip-start-dialog/trip-start-dialog.component';
 import { TripCompleteDialogComponent } from '../trip-complete-dialog/trip-complete-dialog.component';
+import { TripManifestDialogComponent } from '../trip-manifest-dialog/trip-manifest-dialog.component';
 import { NotificationService } from '../../../../core/notifications/notification.service';
 import { AppError } from '../../../../core/errors/app-error';
 
@@ -28,7 +29,7 @@ const DEFAULT_ORDER: SortOrder = 'asc';
     selector: 'app-trip-admin',
     templateUrl: './trip-admin.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, SearchBoxComponent, TripFormComponent, TripGenerateDialogComponent, TripDetailDialogComponent, TripStartDialogComponent, TripCompleteDialogComponent]
+    imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, SearchBoxComponent, TripFormComponent, TripGenerateDialogComponent, TripDetailDialogComponent, TripStartDialogComponent, TripCompleteDialogComponent, TripManifestDialogComponent]
 })
 export class TripAdminComponent {
     private readonly tripsService = inject(TripsService);
@@ -52,12 +53,14 @@ export class TripAdminComponent {
     readonly statuses = TRIP_STATUSES;
     readonly scheduledStatus = ETripStatus.SCHEDULED;
     readonly inProgressStatus = ETripStatus.IN_PROGRESS;
+    readonly cancelledStatus = ETripStatus.CANCELLED;
     readonly statusLabels = TRIP_STATUS_LABELS;
     readonly statusBadgeClasses = TRIP_STATUS_BADGE_CLASSES;
 
     readonly isCreating = signal(false);
     readonly isGenerating = signal(false);
     readonly detailId = signal<number | null>(null);
+    readonly manifestId = signal<number | null>(null);
     readonly editingTrip = signal<TripResponse | null>(null);
     readonly startingTrip = signal<TripResponse | null>(null);
     readonly isStarting = signal(false);
