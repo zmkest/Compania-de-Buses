@@ -73,6 +73,33 @@ export interface TripDetail extends Trip {
     seatsLeft: number | null;
 }
 
+export type TripSeatStatus = 'FREE' | 'RESERVED' | 'SOLD' | 'UNAVAILABLE';
+
+export const TRIP_SEAT_STATUS_LABELS: Record<TripSeatStatus, string> = {
+    FREE: 'Libre',
+    RESERVED: 'Reservado',
+    SOLD: 'Vendido',
+    UNAVAILABLE: 'No disponible',
+};
+
+export const TRIP_SEAT_STATUS_CLASSES: Record<TripSeatStatus, string> = {
+    FREE: 'border-brand-navy bg-brand-mint text-brand-navy',
+    RESERVED: 'border-amber-400 bg-amber-100 text-amber-700',
+    SOLD: 'border-red-400 bg-red-100 text-red-700',
+    UNAVAILABLE: 'border-gray-300 bg-gray-100 text-gray-400 line-through',
+};
+
+export interface TripSeat {
+    number: number;
+    status: TripSeatStatus;
+}
+
+export interface TripSeatMap {
+    tripId: number;
+    seatsLeft: number;
+    seats: TripSeat[];
+}
+
 export const MAX_GENERATION_DAYS = 31;
 
 export const START_WINDOW_MINUTES = 60;
