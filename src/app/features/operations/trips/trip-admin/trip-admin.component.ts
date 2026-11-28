@@ -12,6 +12,7 @@ import { TripFormComponent } from '../trip-form/trip-form.component';
 import { TripGenerateDialogComponent } from '../trip-generate-dialog/trip-generate-dialog.component';
 import { TripDetailDialogComponent } from '../trip-detail-dialog/trip-detail-dialog.component';
 import { TripStartDialogComponent } from '../trip-start-dialog/trip-start-dialog.component';
+import { TripCompleteDialogComponent } from '../trip-complete-dialog/trip-complete-dialog.component';
 import { NotificationService } from '../../../../core/notifications/notification.service';
 import { AppError } from '../../../../core/errors/app-error';
 
@@ -27,7 +28,7 @@ const DEFAULT_ORDER: SortOrder = 'asc';
     selector: 'app-trip-admin',
     templateUrl: './trip-admin.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, SearchBoxComponent, TripFormComponent, TripGenerateDialogComponent, TripDetailDialogComponent, TripStartDialogComponent]
+    imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, SearchBoxComponent, TripFormComponent, TripGenerateDialogComponent, TripDetailDialogComponent, TripStartDialogComponent, TripCompleteDialogComponent]
 })
 export class TripAdminComponent {
     private readonly tripsService = inject(TripsService);
@@ -50,6 +51,7 @@ export class TripAdminComponent {
 
     readonly statuses = TRIP_STATUSES;
     readonly scheduledStatus = ETripStatus.SCHEDULED;
+    readonly inProgressStatus = ETripStatus.IN_PROGRESS;
     readonly statusLabels = TRIP_STATUS_LABELS;
     readonly statusBadgeClasses = TRIP_STATUS_BADGE_CLASSES;
 
@@ -59,6 +61,8 @@ export class TripAdminComponent {
     readonly editingTrip = signal<TripResponse | null>(null);
     readonly startingTrip = signal<TripResponse | null>(null);
     readonly isStarting = signal(false);
+    readonly completingTrip = signal<TripResponse | null>(null);
+    readonly isCompleting = signal(false);
 
     readonly hasFilters = computed(() =>
         this.routeId() !== null || !!this.busPlate() || this.status() !== null || !!this.from() || !!this.to() || this.unassigned() !== null
@@ -203,6 +207,23 @@ export class TripAdminComponent {
             error: (err: AppError) => {
                 this.isStarting.set(false);
                 this.startingTrip.set(null);
+                this.notificationService.error(err.message);
+            },
+        });
+    }
+
+    confirmComplete(trip: TripResponse): void {
+        this.isCompleting.set(true);
+        this.tripsService.complete(trip.id).subscribe({
+            next: () => {
+                this.isCompleting.set(false);
+                this.completingTrip.set(null);
+                this.notificationService.success(`Viaje #${trip.id} completado.`);
+                this.tripsResource.reload();
+            },
+            error: (err: AppError) => {
+                this.isCompleting.set(false);
+                this.completingTrip.set(null);
                 this.notificationService.error(err.message);
             },
         });

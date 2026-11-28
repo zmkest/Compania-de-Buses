@@ -71,4 +71,8 @@ export class TripsService {
   start(id: number): Observable<TripDetail> {
     return this.http.patch<TripDetail>(`${this.apiUrl}/${id}/start`, null, { context: this.context });
   }
+
+  complete(id: number): Observable<TripDetail> {
+    return this.http.patch<TripDetail>(`${this.apiUrl}/${id}/complete`, null, { context: this.context });
+  }
 }
