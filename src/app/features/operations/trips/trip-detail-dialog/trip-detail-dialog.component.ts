@@ -2,7 +2,8 @@ import { Component, ChangeDetectionStrategy, computed, inject, input, output } f
 import { rxResource } from '@angular/core/rxjs-interop';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { TripsService } from '../trips.service';
-import { CREW_POSITION_LABELS, TRIP_STATUS_BADGE_CLASSES, TRIP_STATUS_LABELS } from '../trip.dto';
+import { CREW_POSITION_LABELS, ETripStatus, TRIP_STATUS_BADGE_CLASSES, TRIP_STATUS_LABELS } from '../trip.dto';
+import { TripSeatMapComponent } from '../trip-seat-map/trip-seat-map.component';
 import { BUS_STATUS_BADGE_CLASSES, BUS_STATUS_LABELS } from '../../../fleet/buses/bus.enum';
 import { formatDuration } from '../../../network/routes/route-format';
 
@@ -10,7 +11,7 @@ import { formatDuration } from '../../../network/routes/route-format';
     selector: 'app-trip-detail-dialog',
     templateUrl: './trip-detail-dialog.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CurrencyPipe, DatePipe, DecimalPipe]
+    imports: [CurrencyPipe, DatePipe, DecimalPipe, TripSeatMapComponent]
 })
 export class TripDetailDialogComponent {
     private readonly tripsService = inject(TripsService);
@@ -32,6 +33,11 @@ export class TripDetailDialogComponent {
     });
 
     readonly trip = computed(() => this.tripResource.hasValue() ? this.tripResource.value() : undefined);
+
+    readonly hasSeatMap = computed(() => {
+        const trip = this.trip();
+        return !!trip && trip.status === ETripStatus.SCHEDULED && trip.bus !== null && new Date(trip.scheduledDeparture).getTime() > Date.now();
+    });
 
     readonly occupiedSeats = computed(() => {
         const trip = this.trip();

@@ -149,6 +149,14 @@
               }
             </dd>
           </div>
+          @if (hasSeatMap()) {
+            <div class="col-span-2">
+              <dt class="font-semibold text-brand-navy mb-2">Mapa de asientos</dt>
+              <dd class="mb-0">
+                <app-trip-seat-map [tripId]="data.id" />
+              </dd>
+            </div>
+          }
         </dl>
       }
     </div>

@@ -1,0 +1,65 @@
+@if (seatMapResource.isLoading()) {
+  <div class="py-6 text-center text-sm text-gray-500">
+    <div class="inline-flex items-center gap-2">
+      <span class="h-4 w-4 animate-spin rounded-full border-2 border-brand-navy border-t-transparent" aria-hidden="true"></span>
+      Cargando asientos...
+    </div>
+  </div>
+} @else if (seatMapResource.error()) {
+  <div class="py-6 text-center" role="alert">
+    <p class="text-sm font-semibold text-red-600 mb-2">No se pudo cargar el mapa de asientos</p>
+    <button
+      type="button"
+      (click)="seatMapResource.reload()"
+      class="border-2 border-brand-navy text-brand-navy text-sm font-semibold px-4 py-1 rounded-lg hover:bg-brand-mint transition"
+    >
+      Reintentar
+    </button>
+  </div>
+} @else if (seatMap(); as map) {
+  @if (map.seats.length === 0) {
+    <p class="text-sm text-gray-500 mb-0">El bus de este viaje no tiene asientos registrados.</p>
+  } @else {
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <p class="text-gray-600 mb-0">
+        <span class="font-semibold text-brand-navy">{{ map.seatsLeft }}</span> de {{ map.seats.length }} libres
+      </p>
+      <div class="flex flex-wrap items-center gap-3 text-gray-600">
+        @for (status of legend; track status) {
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-3 w-3 rounded border-2" [class]="statusClasses[status]" aria-hidden="true"></span>
+            {{ statusLabels[status] }}
+          </span>
+        }
+      </div>
+    </div>
+    <div class="overflow-x-auto pb-2">
+      <div class="mx-auto flex w-max items-stretch gap-2 rounded-2xl border-2 border-gray-200 p-2">
+        <div class="flex w-7 items-center justify-center rounded-lg bg-gray-100">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-gray-400 [writing-mode:vertical-rl] rotate-180">Frente</span>
+        </div>
+        <ul class="flex gap-1.5 list-none p-0 m-0" aria-label="Asientos del viaje">
+          @for (column of columns(); track $index) {
+            <li class="flex flex-col gap-1.5">
+              @for (seat of column; track $index) {
+                @if (seat) {
+                  <span
+                    class="flex h-9 w-9 items-center justify-center rounded-lg border-2 text-xs font-semibold"
+                    [class]="statusClasses[seat.status]"
+                    [attr.aria-label]="'Asiento ' + seat.number + ', ' + statusLabels[seat.status]"
+                    [title]="statusLabels[seat.status]"
+                  >
+                    {{ seat.number }}
+                  </span>
+                } @else {
+                  <span class="h-4" aria-hidden="true"></span>
+                }
+              }
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+}
+
