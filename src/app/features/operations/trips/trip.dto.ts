@@ -75,6 +75,8 @@ export interface TripDetail extends Trip {
 
 export const MAX_GENERATION_DAYS = 31;
 
+export const START_WINDOW_MINUTES = 60;
+
 export interface GenerateTripsDto {
     from: string;
     to: string;

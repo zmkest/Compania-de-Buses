@@ -4,13 +4,16 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { TripSortBy, TripsService } from '../trips.service';
 import { RoutesService } from '../../../network/routes/routes.service';
-import { ETripStatus, TRIP_STATUSES, TRIP_STATUS_BADGE_CLASSES, TRIP_STATUS_LABELS, TripResponse } from '../trip.dto';
+import { ETripStatus, START_WINDOW_MINUTES, TRIP_STATUSES, TRIP_STATUS_BADGE_CLASSES, TRIP_STATUS_LABELS, TripResponse } from '../trip.dto';
 import { SortOrder, pageWindow } from '../../../../core/http/paginated';
 import { toDate, toId, toOneOf, toPage, toSearch } from '../../../../core/routing/query-params';
 import { SearchBoxComponent } from '../../../../shared/components/search-box/search-box.component';
 import { TripFormComponent } from '../trip-form/trip-form.component';
 import { TripGenerateDialogComponent } from '../trip-generate-dialog/trip-generate-dialog.component';
 import { TripDetailDialogComponent } from '../trip-detail-dialog/trip-detail-dialog.component';
+import { TripStartDialogComponent } from '../trip-start-dialog/trip-start-dialog.component';
+import { NotificationService } from '../../../../core/notifications/notification.service';
+import { AppError } from '../../../../core/errors/app-error';
 
 const PAGE_SIZE = 10;
 const SORT_FIELDS: TripSortBy[] = ['id', 'scheduledDeparture', 'price'];
@@ -24,12 +27,13 @@ const DEFAULT_ORDER: SortOrder = 'asc';
     selector: 'app-trip-admin',
     templateUrl: './trip-admin.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, SearchBoxComponent, TripFormComponent, TripGenerateDialogComponent, TripDetailDialogComponent]
+    imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, SearchBoxComponent, TripFormComponent, TripGenerateDialogComponent, TripDetailDialogComponent, TripStartDialogComponent]
 })
 export class TripAdminComponent {
     private readonly tripsService = inject(TripsService);
     private readonly routesService = inject(RoutesService);
     private readonly router = inject(Router);
+    private readonly notificationService = inject(NotificationService);
 
     readonly page = input(1, { transform: toPage });
     readonly routeId = input(null, { transform: toId });
@@ -53,6 +57,8 @@ export class TripAdminComponent {
     readonly isGenerating = signal(false);
     readonly detailId = signal<number | null>(null);
     readonly editingTrip = signal<TripResponse | null>(null);
+    readonly startingTrip = signal<TripResponse | null>(null);
+    readonly isStarting = signal(false);
 
     readonly hasFilters = computed(() =>
         this.routeId() !== null || !!this.busPlate() || this.status() !== null || !!this.from() || !!this.to() || this.unassigned() !== null
@@ -170,6 +176,36 @@ export class TripAdminComponent {
     onUpdated(): void {
         this.editingTrip.set(null);
         this.tripsResource.reload();
+    }
+
+    canStart(trip: TripResponse): boolean {
+        return trip.status === ETripStatus.SCHEDULED
+            && trip.bus !== null
+            && Date.now() >= new Date(trip.scheduledDeparture).getTime() - START_WINDOW_MINUTES * 60_000;
+    }
+
+    startTitle(trip: TripResponse): string {
+        if (!trip.bus) {
+            return 'Asigna un bus para poder iniciar el viaje';
+        }
+        return this.canStart(trip) ? 'Iniciar viaje' : `Se puede iniciar desde ${START_WINDOW_MINUTES} minutos antes de la salida`;
+    }
+
+    confirmStart(trip: TripResponse): void {
+        this.isStarting.set(true);
+        this.tripsService.start(trip.id).subscribe({
+            next: () => {
+                this.isStarting.set(false);
+                this.startingTrip.set(null);
+                this.notificationService.success(`Viaje #${trip.id} iniciado.`);
+                this.tripsResource.reload();
+            },
+            error: (err: AppError) => {
+                this.isStarting.set(false);
+                this.startingTrip.set(null);
+                this.notificationService.error(err.message);
+            },
+        });
     }
 
     onGenerateClosed(created: boolean): void {
