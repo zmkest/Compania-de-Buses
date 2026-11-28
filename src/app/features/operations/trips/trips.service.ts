@@ -67,4 +67,8 @@ export class TripsService {
   update(id: number, data: UpdateTripDto): Observable<TripResponse> {
     return this.http.patch<TripResponse>(`${this.apiUrl}/${id}`, data, { context: this.context });
   }
+
+  start(id: number): Observable<TripDetail> {
+    return this.http.patch<TripDetail>(`${this.apiUrl}/${id}/start`, null, { context: this.context });
+  }
 }
