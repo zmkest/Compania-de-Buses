@@ -24,6 +24,8 @@ export const TRIP_STATUS_BADGE_CLASSES: Record<ETripStatus, string> = {
     [ETripStatus.CANCELLED]: 'bg-red-100 text-red-700',
 };
 
+export type TripStatusStats = { total: number } & Record<ETripStatus, number>;
+
 type TripTerminal = Pick<TerminalDetail, 'id' | 'name' | 'city'>;
 
 export interface Trip {

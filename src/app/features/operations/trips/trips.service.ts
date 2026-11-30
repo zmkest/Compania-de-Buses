@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { SILENT_ERRORS } from '../../../core/http/error.interceptor';
 import { PaginatedResponse, SortOrder } from '../../../core/http/paginated';
-import { CreateTripDto, ETripStatus, GenerateTripsDto, GenerateTripsResult, TripDetail, TripManifest, TripResponse, TripSeatMap, UpdateTripDto } from './trip.dto';
+import { CreateTripDto, ETripStatus, GenerateTripsDto, GenerateTripsResult, TripDetail, TripManifest, TripResponse, TripSeatMap, TripStatusStats, UpdateTripDto } from './trip.dto';
 
 export type TripSortBy = 'id' | 'scheduledDeparture' | 'price';
 
@@ -54,6 +54,10 @@ export class TripsService {
 
   getById(id: number): Observable<TripDetail> {
     return this.http.get<TripDetail>(`${this.apiUrl}/${id}`, { context: this.context });
+  }
+
+  getStatusStats(): Observable<TripStatusStats> {
+    return this.http.get<TripStatusStats>(`${this.apiUrl}/count/status`, { context: this.context });
   }
 
   getSeatMap(id: number): Observable<TripSeatMap> {
