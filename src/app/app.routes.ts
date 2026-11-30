@@ -67,6 +67,7 @@ export const routes: Routes = [
         canActivate: [roleGuard(EUserRole.ADMIN, EUserRole.OPERATOR)],
         children: [
           { path: '', loadComponent: () => import('./features/operations/trips/trip-admin/trip-admin.component').then(m => m.TripAdminComponent) },
+          { path: 'tripulacion', loadComponent: () => import('./features/operations/crew/crew-admin/crew-admin.component').then(m => m.CrewAdminComponent) },
           { path: 'rotaciones', loadComponent: () => import('./features/operations/rotations/rotation-admin/rotation-admin.component').then(m => m.RotationAdminComponent) },
         ],
       },

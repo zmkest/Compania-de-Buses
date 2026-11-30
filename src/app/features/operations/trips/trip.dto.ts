@@ -1,5 +1,6 @@
 import { TerminalDetail } from '../../network/terminals/terminal.dto';
 import { EBusStatus } from '../../fleet/buses/bus.enum';
+import { ECrewPosition, ECrewStatus } from '../crew/crew.dto';
 
 export enum ETripStatus {
     SCHEDULED = 'SCHEDULED',
@@ -51,19 +52,12 @@ export interface TripResponse extends Trip {
     bus: { id: number; plate: string; model: string } | null;
 }
 
-export type CrewPosition = 'DRIVER' | 'ASSISTANT';
-
-export const CREW_POSITION_LABELS: Record<CrewPosition, string> = {
-    DRIVER: 'Conductor',
-    ASSISTANT: 'Asistente',
-};
-
 export interface TripCrewMember {
     id: number;
     document: string;
     name: string;
-    position: CrewPosition;
-    status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
+    position: ECrewPosition;
+    status: ECrewStatus;
 }
 
 export interface TripDetail extends Trip {
