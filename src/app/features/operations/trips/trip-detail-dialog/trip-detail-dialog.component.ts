@@ -2,7 +2,8 @@ import { Component, ChangeDetectionStrategy, computed, inject, input, output } f
 import { rxResource } from '@angular/core/rxjs-interop';
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { TripsService } from '../trips.service';
-import { CREW_POSITION_LABELS, ETripStatus, TRIP_STATUS_BADGE_CLASSES, TRIP_STATUS_LABELS } from '../trip.dto';
+import { CREW_POSITION_LABELS } from '../../crew/crew.dto';
+import { ETripStatus, TRIP_STATUS_BADGE_CLASSES, TRIP_STATUS_LABELS } from '../trip.dto';
 import { TripSeatMapComponent } from '../trip-seat-map/trip-seat-map.component';
 import { BUS_STATUS_BADGE_CLASSES, BUS_STATUS_LABELS } from '../../../fleet/buses/bus.enum';
 import { formatDuration } from '../../../network/routes/route-format';

@@ -50,6 +50,7 @@ const menu: MenuItem[] =[
             roles: [EUserRole.ADMIN, EUserRole.OPERATOR],
             children: [
                 { route: 'viajes', title: 'Viajes', icon: 'M8 3v4M16 3v4M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z' },
+                { route: 'viajes/tripulacion', title: 'Tripulación', icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8' },
                 { route: 'viajes/rotaciones', title: 'Rotaciones', icon: 'M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2M18 2v4h-4M6 22v-4h4' },
             ]
         },
