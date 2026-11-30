@@ -14,6 +14,7 @@ import { TripDetailDialogComponent } from '../trip-detail-dialog/trip-detail-dia
 import { TripStartDialogComponent } from '../trip-start-dialog/trip-start-dialog.component';
 import { TripCompleteDialogComponent } from '../trip-complete-dialog/trip-complete-dialog.component';
 import { TripManifestDialogComponent } from '../trip-manifest-dialog/trip-manifest-dialog.component';
+import { TripCancelDialogComponent } from '../trip-cancel-dialog/trip-cancel-dialog.component';
 import { NotificationService } from '../../../../core/notifications/notification.service';
 import { AppError } from '../../../../core/errors/app-error';
 
@@ -36,7 +37,7 @@ const STATUS_CARDS: { status: ETripStatus; border: string; text: string }[] = [
     selector: 'app-trip-admin',
     templateUrl: './trip-admin.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, SearchBoxComponent, TripFormComponent, TripGenerateDialogComponent, TripDetailDialogComponent, TripStartDialogComponent, TripCompleteDialogComponent, TripManifestDialogComponent]
+    imports: [CurrencyPipe, DatePipe, NgTemplateOutlet, SearchBoxComponent, TripFormComponent, TripGenerateDialogComponent, TripDetailDialogComponent, TripStartDialogComponent, TripCompleteDialogComponent, TripManifestDialogComponent, TripCancelDialogComponent]
 })
 export class TripAdminComponent {
     private readonly tripsService = inject(TripsService);
@@ -74,6 +75,8 @@ export class TripAdminComponent {
     readonly isStarting = signal(false);
     readonly completingTrip = signal<TripResponse | null>(null);
     readonly isCompleting = signal(false);
+    readonly cancellingTrip = signal<TripResponse | null>(null);
+    readonly isCancelling = signal(false);
 
     readonly hasFilters = computed(() =>
         this.routeId() !== null || !!this.busPlate() || this.status() !== null || !!this.from() || !!this.to() || this.unassigned() !== null
@@ -245,6 +248,24 @@ export class TripAdminComponent {
             error: (err: AppError) => {
                 this.isCompleting.set(false);
                 this.completingTrip.set(null);
+                this.notificationService.error(err.message);
+            },
+        });
+    }
+
+    confirmCancel(trip: TripResponse): void {
+        this.isCancelling.set(true);
+        this.tripsService.cancel(trip.id).subscribe({
+            next: () => {
+                this.isCancelling.set(false);
+                this.cancellingTrip.set(null);
+                this.notificationService.success(`Viaje #${trip.id} cancelado.`);
+                this.tripsResource.reload();
+                this.statsResource.reload();
+            },
+            error: (err: AppError) => {
+                this.isCancelling.set(false);
+                this.cancellingTrip.set(null);
                 this.notificationService.error(err.message);
             },
         });

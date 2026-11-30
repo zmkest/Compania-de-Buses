@@ -283,6 +283,19 @@
                         </svg>
                       </button>
                     }
+                    @if (trip.status === scheduledStatus || trip.status === inProgressStatus) {
+                      <button
+                        type="button"
+                        (click)="cancellingTrip.set(trip)"
+                        class="rounded-lg p-2 text-red-600 hover:bg-red-50 transition"
+                        [attr.aria-label]="'Cancelar viaje #' + trip.id"
+                        title="Cancelar viaje"
+                      >
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8" stroke-linecap="round" />
+                        </svg>
+                      </button>
+                    }
                   </div>
                 </td>
               </tr>
@@ -386,6 +399,15 @@
     [isCompleting]="isCompleting()"
     (confirmed)="confirmComplete($event)"
     (cancelled)="completingTrip.set(null)"
+  />
+}
+
+@if (cancellingTrip(); as trip) {
+  <app-trip-cancel-dialog
+    [trip]="trip"
+    [isCancelling]="isCancelling()"
+    (confirmed)="confirmCancel($event)"
+    (dismissed)="cancellingTrip.set(null)"
   />
 }
 
