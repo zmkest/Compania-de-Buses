@@ -25,6 +25,13 @@ const BOOLEAN_VALUES = ['true', 'false'] as const;
 const DEFAULT_SORT_BY: TripSortBy = 'scheduledDeparture';
 const DEFAULT_ORDER: SortOrder = 'asc';
 
+const STATUS_CARDS: { status: ETripStatus; border: string; text: string }[] = [
+    { status: ETripStatus.SCHEDULED, border: 'border-blue-600', text: 'text-blue-600' },
+    { status: ETripStatus.IN_PROGRESS, border: 'border-amber-500', text: 'text-amber-500' },
+    { status: ETripStatus.COMPLETED, border: 'border-emerald-600', text: 'text-emerald-600' },
+    { status: ETripStatus.CANCELLED, border: 'border-red-500', text: 'text-red-500' },
+];
+
 @Component({
     selector: 'app-trip-admin',
     templateUrl: './trip-admin.component.html',
@@ -56,6 +63,7 @@ export class TripAdminComponent {
     readonly cancelledStatus = ETripStatus.CANCELLED;
     readonly statusLabels = TRIP_STATUS_LABELS;
     readonly statusBadgeClasses = TRIP_STATUS_BADGE_CLASSES;
+    readonly statusCards = STATUS_CARDS;
 
     readonly isCreating = signal(false);
     readonly isGenerating = signal(false);
@@ -92,6 +100,10 @@ export class TripAdminComponent {
         stream: ({ params }) => this.tripsService.getAll(params),
     });
 
+    readonly statsResource = rxResource({
+        stream: () => this.tripsService.getStatusStats(),
+    });
+
     readonly routesResource = rxResource({
         stream: () => this.routesService.getAllOptions(),
     });
@@ -102,6 +114,8 @@ export class TripAdminComponent {
     readonly total = computed(() => this.tripsPage()?.meta.total);
     readonly totalPages = computed(() => this.tripsPage()?.meta.totalPages ?? 1);
     readonly pages = computed(() => pageWindow(this.page(), this.totalPages()));
+
+    readonly stats = computed(() => this.statsResource.hasValue() ? this.statsResource.value() : undefined);
 
     readonly routes = computed(() => this.routesResource.hasValue() ? this.routesResource.value() : []);
 
@@ -172,12 +186,14 @@ export class TripAdminComponent {
 
     reload(): void {
         this.tripsResource.reload();
+        this.statsResource.reload();
         this.routesResource.reload();
     }
 
     onCreated(): void {
         this.isCreating.set(false);
         this.tripsResource.reload();
+        this.statsResource.reload();
     }
 
     onUpdated(): void {
@@ -206,6 +222,7 @@ export class TripAdminComponent {
                 this.startingTrip.set(null);
                 this.notificationService.success(`Viaje #${trip.id} iniciado.`);
                 this.tripsResource.reload();
+                this.statsResource.reload();
             },
             error: (err: AppError) => {
                 this.isStarting.set(false);
@@ -223,6 +240,7 @@ export class TripAdminComponent {
                 this.completingTrip.set(null);
                 this.notificationService.success(`Viaje #${trip.id} completado.`);
                 this.tripsResource.reload();
+                this.statsResource.reload();
             },
             error: (err: AppError) => {
                 this.isCompleting.set(false);
@@ -236,6 +254,7 @@ export class TripAdminComponent {
         this.isGenerating.set(false);
         if (created) {
             this.tripsResource.reload();
+            this.statsResource.reload();
         }
     }
 

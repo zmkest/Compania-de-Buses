@@ -40,6 +40,12 @@
       <p class="text-sm mb-1 font-bold">{{ hasFilters() ? 'Encontrados' : 'Total de viajes' }}</p>
       <p class="text-3xl font-bold text-brand-navy mb-0">{{ total() ?? '—' }}</p>
     </div>
+    @for (card of statusCards; track card.status) {
+      <div class="border-2 bg-white rounded-2xl p-2 text-center" [class]="card.border">
+        <p class="text-sm mb-1 font-bold">{{ statusLabels[card.status] }}</p>
+        <p class="text-3xl font-bold mb-0" [class]="card.text">{{ stats()?.[card.status] ?? '—' }}</p>
+      </div>
+    }
   </div>
 
   <div class="overflow-hidden">
