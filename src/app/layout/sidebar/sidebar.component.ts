@@ -53,6 +53,10 @@ const menu: MenuItem[] =[
                 { route: 'viajes/rotaciones', title: 'Rotaciones', icon: 'M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2M18 2v4h-4M6 22v-4h4' },
             ]
         },
+        {
+            route: 'mis-viajes', title: 'Mis viajes', imageUrl: 'assets/img/viaje.png',
+            roles: [EUserRole.DRIVER]
+        },
     ]
 
 @Component({

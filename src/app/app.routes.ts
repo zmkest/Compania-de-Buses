@@ -70,6 +70,11 @@ export const routes: Routes = [
           { path: 'rotaciones', loadComponent: () => import('./features/operations/rotations/rotation-admin/rotation-admin.component').then(m => m.RotationAdminComponent) },
         ],
       },
+      {
+        path: 'mis-viajes',
+        loadComponent: () => import('./features/operations/trips/trip-assigned/trip-assigned.component').then(m => m.TripAssignedComponent),
+        canActivate: [roleGuard(EUserRole.DRIVER)],
+      },
       { path: 'profile', loadComponent: () => import('./features/identity/profile/profile.component').then(m => m.ProfileComponent) },
       {
         path: 'usuarios',
