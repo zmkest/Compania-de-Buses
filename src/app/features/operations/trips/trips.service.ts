@@ -105,4 +105,8 @@ export class TripsService {
   complete(id: number): Observable<TripDetail> {
     return this.http.patch<TripDetail>(`${this.apiUrl}/${id}/complete`, null, { context: this.context });
   }
+
+  cancel(id: number): Observable<TripDetail> {
+    return this.http.patch<TripDetail>(`${this.apiUrl}/${id}/cancel`, null, { context: this.context });
+  }
 }
