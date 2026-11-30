@@ -2,11 +2,18 @@
 
 Frontend en Angular para gestionar una compañía de buses: usuarios, flota (buses, asientos y mantenimientos), viajes, choferes y tripulación. Consume la API REST [`company-api`](https://github.com/zmkest/bus_company_api) (NestJS + Prisma + PostgreSQL).
 
-<div style="display: flex; justify-content: space-between;">
-  <img src="https://github.com/user-attachments/assets/3ea5a5e8-0d96-4377-b995-e820b0156963" alt="Captura 1" style="width: 32%; height: auto;"/>
-  <img src="https://github.com/user-attachments/assets/4e608f65-52ea-43f6-a1a7-681fcc4a5072" alt="Captura 2" style="width: 32%; height: auto;"/>
-  <img src="https://github.com/user-attachments/assets/eb56715d-d709-4bfb-aaf0-cc198db5d15a" alt="Captura 3" style="width: 32%; height: auto;"/>
-</div>
+<table>
+  <tr>
+    <td width="33%"><img src="https://res.cloudinary.com/drk0mjrwn/image/upload/v1796078629/b9645518-92a6-49e2-8baf-8f65c5aa4dff.png" alt="Captura 1" width="100%"/></td>
+    <td width="33%"><img src="https://res.cloudinary.com/drk0mjrwn/image/upload/v1796078704/c5d9d66e-3d78-4146-b6ff-5fe62981013d.png" alt="Captura 2" width="100%"/></td>
+    <td width="33%"><img src="https://res.cloudinary.com/drk0mjrwn/image/upload/v1796078768/eb167c40-4faa-4755-af03-2da3ef753094.png" alt="Captura 3" width="100%"/></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="https://res.cloudinary.com/drk0mjrwn/image/upload/v1796078842/d32a2b65-b5e5-45de-9a0e-f4e978ebff87.png" alt="Captura 4" width="100%"/></td>
+    <td width="33%"><img src="https://res.cloudinary.com/drk0mjrwn/image/upload/v1796079718/5625ff3e-a383-4cef-a83e-112845a12261.png" alt="Captura 5" width="100%"/></td>
+    <td width="33%"><img src="https://res.cloudinary.com/drk0mjrwn/image/upload/v1796079757/d397934d-772b-4f5f-bf16-75810e2aa1d4.png" alt="Captura 6" width="100%"/></td>
+  </tr>
+</table>
 
 ## Funcionalidades
 
