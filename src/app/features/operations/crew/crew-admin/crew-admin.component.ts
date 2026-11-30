@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, effect, inject, input } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, effect, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
@@ -7,6 +7,9 @@ import { CREW_POSITIONS, CREW_POSITION_LABELS, CREW_STATUSES, CREW_STATUS_BADGE_
 import { SortOrder, pageWindow } from '../../../../core/http/paginated';
 import { toOneOf, toPage, toSearch } from '../../../../core/routing/query-params';
 import { SearchBoxComponent } from '../../../../shared/components/search-box/search-box.component';
+import { CrewFormComponent } from '../crew-form/crew-form.component';
+import { AuthService } from '../../../../core/auth/auth.service';
+import { EUserRole } from '../../../../core/auth/user.enum';
 
 const PAGE_SIZE = 10;
 const SORT_FIELDS: CrewSortBy[] = ['createdAt', 'name', 'licenseExpiresAt'];
@@ -22,11 +25,12 @@ type LicenseState = 'expired' | 'expiring' | 'valid';
     selector: 'app-crew-admin',
     templateUrl: './crew-admin.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [DatePipe, NgTemplateOutlet, SearchBoxComponent]
+    imports: [DatePipe, NgTemplateOutlet, SearchBoxComponent, CrewFormComponent]
 })
 export class CrewAdminComponent {
     private readonly crewService = inject(CrewService);
     private readonly router = inject(Router);
+    private readonly authService = inject(AuthService);
 
     readonly page = input(1, { transform: toPage });
     readonly search = input('', { transform: toSearch });
@@ -40,6 +44,9 @@ export class CrewAdminComponent {
     readonly positionLabels = CREW_POSITION_LABELS;
     readonly statusLabels = CREW_STATUS_LABELS;
     readonly statusBadgeClasses = CREW_STATUS_BADGE_CLASSES;
+
+    readonly isAdmin = computed(() => this.authService.currentUser()?.role === EUserRole.ADMIN);
+    readonly isCreating = signal(false);
 
     readonly hasFilters = computed(() => !!this.search() || this.position() !== null || this.status() !== null);
 
@@ -82,6 +89,11 @@ export class CrewAdminComponent {
             return 'expired';
         }
         return expiresAt - now <= LICENSE_WARNING_DAYS * 86_400_000 ? 'expiring' : 'valid';
+    }
+
+    onCreated(): void {
+        this.isCreating.set(false);
+        this.crewResource.reload();
     }
 
     onSearch(search: string): void {
