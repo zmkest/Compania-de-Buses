@@ -21,6 +21,16 @@ export interface TripQuery {
   order: SortOrder;
 }
 
+export type AssignedTripSortBy = 'id' | 'scheduledDeparture';
+
+export interface AssignedTripQuery {
+  page: number;
+  limit: number;
+  status: ETripStatus | null;
+  sortBy: AssignedTripSortBy;
+  order: SortOrder;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -50,6 +60,14 @@ export class TripsService {
       params = params.set('unassigned', unassigned);
     }
     return this.http.get<PaginatedResponse<TripResponse>>(this.apiUrl, { params, context: this.context });
+  }
+
+  getAssigned({ page, limit, status, sortBy, order }: AssignedTripQuery): Observable<PaginatedResponse<TripResponse>> {
+    let params = new HttpParams().set('page', page).set('limit', limit).set('sortBy', sortBy).set('order', order);
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<PaginatedResponse<TripResponse>>(`${this.apiUrl}/assigned`, { params, context: this.context });
   }
 
   getById(id: number): Observable<TripDetail> {
