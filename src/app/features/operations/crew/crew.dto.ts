@@ -41,3 +41,12 @@ export interface CrewMember {
     createdAt: string;
     updatedAt: string;
 }
+
+export interface CreateCrewMemberDto {
+    document: string;
+    name: string;
+    position: ECrewPosition;
+    licenseNumber?: string;
+    licenseExpiresAt?: string;
+    userId?: number;
+}

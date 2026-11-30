@@ -1,10 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
-import { Observable, forkJoin } from 'rxjs';
+import { Observable, forkJoin, map, of, switchMap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { UpdateUserDto, UserResponse } from './user.dto';
 import { SILENT_ERRORS } from '../../../core/http/error.interceptor';
 import { PaginatedResponse } from '../../../core/http/paginated';
+import { EUserRole } from '../../../core/auth/user.enum';
 
 export interface UserQuery {
     page: number;
@@ -32,6 +33,17 @@ export class UserService {
             params = params.set('search', search);
         }
         return this.http.get<PaginatedResponse<UserResponse>>(this.apiUrl, { params, context: this.context });
+    }
+
+    getActiveDrivers(): Observable<UserResponse[]> {
+        const query: UserQuery = { page: 1, limit: 50 };
+        return this.getAll(query).pipe(
+            switchMap(first => {
+                const rest = Array.from({ length: first.meta.totalPages - 1 }, (_, index) => this.getAll({ ...query, page: index + 2 }));
+                return rest.length ? forkJoin(rest).pipe(map(pages => [first, ...pages])) : of([first]);
+            }),
+            map(pages => pages.flatMap(page => page.items).filter(user => user.role === EUserRole.DRIVER && user.isActive)),
+        );
     }
 
     getStats(): Observable<UserStats> {

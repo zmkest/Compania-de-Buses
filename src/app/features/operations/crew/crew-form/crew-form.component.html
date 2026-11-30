@@ -1,0 +1,140 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" (click)="cancelled.emit()">
+  <div
+    class="w-full max-w-lg bg-white rounded-2xl shadow-2xl"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="crew-form-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="flex items-start justify-between border-b border-gray-100 px-6 py-4">
+      <div>
+        <h2 id="crew-form-title" class="font-brand text-2xl text-brand-navy mb-0">Nuevo tripulante</h2>
+        <p class="text-xs text-gray-500 mt-1 mb-0">Registra un conductor o asistente.</p>
+      </div>
+      <button type="button" (click)="cancelled.emit()" class="text-gray-400 hover:text-gray-600 transition" aria-label="Cerrar">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="px-6 py-3 space-y-4">
+      @if (errorMessages().length) {
+        <div class="bg-red-50 text-red-600 text-sm rounded-lg px-3 py-2" role="alert">
+          @if (errorMessages().length === 1) {
+            {{ errorMessages()[0] }}
+          } @else {
+            <ul class="list-disc pl-4 mb-0">
+              @for (message of errorMessages(); track $index) {
+                <li>{{ message }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="crew-document" class="block text-sm font-semibold text-brand-navy mb-1">Documento</label>
+          <input
+            id="crew-document"
+            type="text"
+            formControlName="document"
+            maxlength="20"
+            autocomplete="off"
+            class="w-full rounded-lg border-2 border-gray-200 px-4 py-2 focus:outline-none focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/20 transition"
+          >
+          @if (form.controls.document.invalid && form.controls.document.touched) {
+            <p class="text-xs text-red-600 mt-1 mb-0">Ingresa el documento (máximo 20 caracteres).</p>
+          }
+        </div>
+
+        <div>
+          <label for="crew-position" class="block text-sm font-semibold text-brand-navy mb-1">Cargo</label>
+          <select
+            id="crew-position"
+            formControlName="position"
+            class="w-full rounded-lg border-2 border-gray-200 bg-white px-4 py-2 focus:outline-none focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/20 transition"
+          >
+            @for (option of positions; track option) {
+              <option [value]="option">{{ positionLabels[option] }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="crew-name" class="block text-sm font-semibold text-brand-navy mb-1">Nombre completo</label>
+          <input
+            id="crew-name"
+            type="text"
+            formControlName="name"
+            autocomplete="off"
+            class="w-full rounded-lg border-2 border-gray-200 px-4 py-2 focus:outline-none focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/20 transition"
+          >
+          @if (form.controls.name.invalid && form.controls.name.touched) {
+            <p class="text-xs text-red-600 mt-1 mb-0">Ingresa el nombre del tripulante.</p>
+          }
+        </div>
+
+        <div>
+          <label for="crew-license" class="block text-sm font-semibold text-brand-navy mb-1">
+            Licencia <span class="font-normal text-gray-400">(opcional)</span>
+          </label>
+          <input
+            id="crew-license"
+            type="text"
+            formControlName="licenseNumber"
+            autocomplete="off"
+            class="w-full rounded-lg border-2 border-gray-200 px-4 py-2 focus:outline-none focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/20 transition"
+          >
+        </div>
+
+        <div>
+          <label for="crew-license-expires" class="block text-sm font-semibold text-brand-navy mb-1">
+            Vence <span class="font-normal text-gray-400">(opcional)</span>
+          </label>
+          <input
+            id="crew-license-expires"
+            type="date"
+            formControlName="licenseExpiresAt"
+            [min]="today"
+            class="w-full rounded-lg border-2 border-gray-200 px-4 py-2 focus:outline-none focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/20 transition"
+          >
+        </div>
+
+        @if (isDriver()) {
+          <div class="sm:col-span-2">
+            <label for="crew-user" class="block text-sm font-semibold text-brand-navy mb-1">
+              Usuario vinculado <span class="font-normal text-gray-400">(opcional)</span>
+            </label>
+            <select
+              id="crew-user"
+              formControlName="userId"
+              class="w-full rounded-lg border-2 border-gray-200 bg-white px-4 py-2 focus:outline-none focus:border-brand-blue focus:ring-4 focus:ring-brand-blue/20 transition"
+            >
+              <option value="">{{ driversResource.isLoading() ? 'Cargando usuarios...' : 'Sin usuario' }}</option>
+              @for (user of drivers(); track user.id) {
+                <option [value]="user.id">{{ user.name }} · {{ user.email }}</option>
+              }
+            </select>
+            <p class="text-xs text-gray-500 mt-1 mb-0">
+              @if (driversResource.error()) {
+                No se pudieron cargar los usuarios.
+              } @else {
+                Solo usuarios activos con rol Chofer. Con usuario podrá ver sus viajes asignados.
+              }
+            </p>
+          </div>
+        }
+      </div>
+
+      <div class="flex justify-center gap-2 pt-2">
+        <button type="button" (click)="cancelled.emit()" class="w-full border-2 border-gray-200 text-gray-600 font-semibold px-5 py-2 rounded-lg hover:bg-gray-50 transition">
+          Cancelar
+        </button>
+        <button type="submit" [disabled]="isSubmitting()" class="w-full bg-brand-blue text-white font-semibold px-5 py-2 rounded-lg hover:bg-brand-navy transition disabled:cursor-wait disabled:opacity-60">
+          {{ isSubmitting() ? 'Guardando...' : 'Registrar tripulante' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

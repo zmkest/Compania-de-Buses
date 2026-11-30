@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { SILENT_ERRORS } from '../../../core/http/error.interceptor';
 import { PaginatedResponse, SortOrder } from '../../../core/http/paginated';
-import { CrewMember, ECrewPosition, ECrewStatus } from './crew.dto';
+import { CreateCrewMemberDto, CrewMember, ECrewPosition, ECrewStatus } from './crew.dto';
 
 export type CrewSortBy = 'createdAt' | 'name' | 'licenseExpiresAt';
 
@@ -38,5 +38,9 @@ export class CrewService {
       params = params.set('status', status);
     }
     return this.http.get<PaginatedResponse<CrewMember>>(this.apiUrl, { params, context: this.context });
+  }
+
+  create(data: CreateCrewMemberDto): Observable<CrewMember> {
+    return this.http.post<CrewMember>(this.apiUrl, data, { context: this.context });
   }
 }
